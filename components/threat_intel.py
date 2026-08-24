@@ -2,6 +2,7 @@
 Threat Intelligence & MITRE ATT&CK Framework Component
 """
 
+import html
 import pandas as pd
 import streamlit as st
 from config import MITRE_ATTACK_DB
@@ -26,10 +27,11 @@ def render_threat_intel(df: pd.DataFrame):
             loc = get_ip_location(lookup_ip)
             ip_logs = df[df["src_ip"] == lookup_ip] if not df.empty and "src_ip" in df.columns else pd.DataFrame()
             
+            safe_ip = html.escape(lookup_ip)
             st.markdown(f"""
                 <div class="soc-panel" style="margin-top: 14px;">
                     <div style="font-size: 0.9rem; font-weight: 700; color: #58A6FF; font-family:'JetBrains Mono'; margin-bottom: 6px;">
-                        TARGET IP: {lookup_ip}
+                        TARGET IP: {safe_ip}
                     </div>
                     <div style="font-size: 0.8rem; color: #8B949E; margin-bottom: 4px;">
                         <b>Geolocation:</b> {loc['city']}, {loc['country']} | <b>ISP:</b> {loc['isp']}
