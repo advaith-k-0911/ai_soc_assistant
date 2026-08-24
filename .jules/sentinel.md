@@ -1,0 +1,4 @@
+## 2026-08-24 - [CRITICAL] Cross-Site Scripting (XSS) in Streamlit Markdown UI Layer
+**Vulnerability:** Found unescaped user inputs (IP addresses) and AI chat content directly interpolated into Streamlit's `st.markdown(..., unsafe_allow_html=True)` function calls.
+**Learning:** In a Streamlit application using `unsafe_allow_html=True`, any variable interpolated into the markdown string is rendered as raw HTML by the browser. The data processing layer (Pandas DataFrames) should remain raw/unsanitized to prevent bugs, so UI-layer escaping with `html.escape()` is strictly required just before rendering.
+**Prevention:** Always use `html.escape()` on dynamic variables before injecting them into `st.markdown(..., unsafe_allow_html=True)` f-strings to prevent Stored or Reflected XSS. Do not rely on downstream sanitization.
