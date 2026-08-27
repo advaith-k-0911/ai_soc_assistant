@@ -2,6 +2,7 @@
 Enterprise SOC Dashboard Component (Microsoft Sentinel / CrowdStrike Style)
 """
 
+import html
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -237,17 +238,27 @@ def render_dashboard(df: pd.DataFrame, alerts: list, is_demo: bool):
                 sev_cls = alert.get("severity", "Low").lower()
                 badge_html = get_severity_badge_html(alert.get("severity", "Low"))
                 
+                # Sanitize alert fields to prevent XSS
+                s_title = html.escape(str(alert.get("title", "")))
+                s_src_ip = html.escape(str(alert.get("src_ip", "")))
+                s_username = html.escape(str(alert.get("username", "")))
+                s_asset = html.escape(str(alert.get("affected_asset", "")))
+                s_timestamp = html.escape(str(alert.get("timestamp", "")))
+                s_mitre_id = html.escape(str(alert.get("mitre_id", "")))
+                s_mitre_name = html.escape(str(alert.get("mitre_name", "")))
+                s_confidence = alert.get("confidence", 0)
+
                 feed_item_html = f"""
                 <div class="threat-item {sev_cls}">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                        <span style="font-size:0.85rem; font-weight:600; color:#F0F6FC;">{alert['title']}</span>
+                        <span style="font-size:0.85rem; font-weight:600; color:#F0F6FC;">{s_title}</span>
                         {badge_html}
                     </div>
                     <div style="font-size:0.78rem; color:#8B949E; font-family:'JetBrains Mono', monospace;">
-                        Src IP: <span style="color:#58A6FF;">{alert['src_ip']}</span> | Account: <span style="color:#E6EDF3;">{alert['username']}</span> | Target: {alert['affected_asset']}
+                        Src IP: <span style="color:#58A6FF;">{s_src_ip}</span> | Account: <span style="color:#E6EDF3;">{s_username}</span> | Target: {s_asset}
                     </div>
                     <div style="font-size:0.75rem; color:#6E7681; margin-top:2px;">
-                        Timestamp: {alert['timestamp']} | MITRE: <b>{alert['mitre_id']}</b> ({alert['mitre_name']}) | Confidence: {alert['confidence']}%
+                        Timestamp: {s_timestamp} | MITRE: <b>{s_mitre_id}</b> ({s_mitre_name}) | Confidence: {s_confidence}%
                     </div>
                 </div>
                 """
