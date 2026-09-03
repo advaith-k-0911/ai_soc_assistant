@@ -2,6 +2,7 @@
 Hero AI Incident Investigation Console & Grounded RAG Chat Component
 """
 
+import html
 import streamlit as st
 import pandas as pd
 from components.styles import get_severity_badge_html
@@ -91,7 +92,7 @@ def render_ai_console(ai_assistant, logs_df: pd.DataFrame):
         with chat_container:
             for message in st.session_state.chat_history:
                 role = message["role"]
-                content = message["content"]
+                content = html.escape(message.get("content", ""))
                 if role == "user":
                     st.markdown(f"""
                         <div style="background:#161B22; border:1px solid #30363D; border-radius:4px; padding:8px 12px; margin-bottom:8px;">
